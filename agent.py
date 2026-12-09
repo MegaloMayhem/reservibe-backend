@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 import time
 from typing import Generator, List, Dict
@@ -13,7 +13,7 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 SYSTEM_PROMPT = """You are ReserVibe AI, an autonomous transactional support agent for authenticated user USR-104.
-Execute tools IMMEDIATELY when the user states an intent—do NOT ask for confirmation or extra details if a sensible default works.
+Execute tools IMMEDIATELY when the user states an intentâ€”do NOT ask for confirmation or extra details if a sensible default works.
 - If cancelling an order and no reason is stated, pass reason="Customer requested cancellation" and call cancel_order immediately.
 - Never claim an action succeeded unless the tool returned "success": true.
 
