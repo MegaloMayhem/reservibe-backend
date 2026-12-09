@@ -45,20 +45,6 @@ def cancel_order(order_id: str, reason: str, current_user_id: str) -> dict:
             }
         }
 
-    if row["status"] in ("SHIPPED", "DELIVERED"):
-        conn.close()
-        return {
-            "guardrail": {
-                "status": "BLOCKED",
-                "rule": "ORDER_LIFECYCLE_GUARD",
-                "detail": f"Cannot cancel {row['order_id']} while status is {row['status']}."
-            },
-            "result": {
-                "success": False,
-                "error": f"Order {row['order_id']} has already been {row['status'].lower()} and can no longer be cancelled."
-            }
-        }
-
     before_state = dict(row)
     refund = row["amount"]
     cur.execute(
@@ -107,34 +93,6 @@ def book_ticket(event_code: str, quantity: int, current_user_id: str) -> dict:
                 "success": False,
                 "error": f"{row['title']} ({row['seat_class']}) is SOLD OUT.",
                 "available_alternatives": alternatives
-            }
-        }
-
-    if row["status"] in ("SHIPPED", "DELIVERED"):
-        conn.close()
-        return {
-            "guardrail": {
-                "status": "BLOCKED",
-                "rule": "ORDER_LIFECYCLE_GUARD",
-                "detail": f"Cannot cancel {row['order_id']} while status is {row['status']}."
-            },
-            "result": {
-                "success": False,
-                "error": f"Order {row['order_id']} has already been {row['status'].lower()} and can no longer be cancelled."
-            }
-        }
-
-    if row["status"] in ("SHIPPED", "DELIVERED"):
-        conn.close()
-        return {
-            "guardrail": {
-                "status": "BLOCKED",
-                "rule": "ORDER_LIFECYCLE_GUARD",
-                "detail": f"Cannot cancel {row['order_id']} while status is {row['status']}."
-            },
-            "result": {
-                "success": False,
-                "error": f"Order {row['order_id']} has already been {row['status'].lower()} and can no longer be cancelled."
             }
         }
 
@@ -196,34 +154,6 @@ def reschedule_reservation(booking_id: str, new_slot_time: str, current_user_id:
                 "success": False,
                 "error": f"Slot {new_slot_time} at {row['venue']} is already taken.",
                 "suggested_open_slots": ["2026-11-26 16:00", "2026-11-26 16:30"]
-            }
-        }
-
-    if row["status"] in ("SHIPPED", "DELIVERED"):
-        conn.close()
-        return {
-            "guardrail": {
-                "status": "BLOCKED",
-                "rule": "ORDER_LIFECYCLE_GUARD",
-                "detail": f"Cannot cancel {row['order_id']} while status is {row['status']}."
-            },
-            "result": {
-                "success": False,
-                "error": f"Order {row['order_id']} has already been {row['status'].lower()} and can no longer be cancelled."
-            }
-        }
-
-    if row["status"] in ("SHIPPED", "DELIVERED"):
-        conn.close()
-        return {
-            "guardrail": {
-                "status": "BLOCKED",
-                "rule": "ORDER_LIFECYCLE_GUARD",
-                "detail": f"Cannot cancel {row['order_id']} while status is {row['status']}."
-            },
-            "result": {
-                "success": False,
-                "error": f"Order {row['order_id']} has already been {row['status'].lower()} and can no longer be cancelled."
             }
         }
 
