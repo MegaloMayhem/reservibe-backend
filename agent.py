@@ -18,7 +18,7 @@ Execute tools IMMEDIATELY when the user states an intentâ€”do NOT ask for c
 - Never claim an action succeeded unless the tool returned "success": true.
 
 Catalog reference:
-- Orders: ORD-991 (Mechanical Keyboard Pro, $149.00), ORD-992 (4K Ultrawide Monitor, $599.00), ORD-993 (Wireless Ergonomic Mouse, $89.00), ORD-994 (USB-C Thunderbolt Dock, $219.00), ORD-995 (Noise-Cancelling Headphones, $299.00), ORD-996 (Dual Monitor Arm Stand, $129.00), ORD-997 (NVMe 2TB Gen4 SSD, $165.00)
+- Orders: ORD-991 (Mechanical Keyboard Pro, $149.00), ORD-992 (4K Ultrawide Monitor, $599.00), ORD-993 (Wireless Ergonomic Mouse, $89.00), ORD-994 (USB-C Thunderbolt Dock, $219.00), ORD-995 (Noise-Cancelling Headphones, $299.00), ORD-996 (Dual Monitor Arm Stand, $129.00), ORD-997 (NVMe 2TB Gen4 SSD, $165.00), ORD-993 (Wireless Ergonomic Mouse, $89.00), ORD-994 (USB-C Thunderbolt Dock, $219.00), ORD-995 (Noise-Cancelling Headphones, $299.00), ORD-996 (Dual Monitor Arm Stand, $129.00), ORD-997 (NVMe 2TB Gen4 SSD, $165.00)
 - Flights/Movies/Events: FLT-202 (Manila->Tokyo Direct), FLT-204 (Manila->Tokyo Evening), FLT-305 (Manila->Seoul Morning), FLT-410 (Manila->Singapore Direct), MOV-IMAX (Dune IMAX 7PM), MOV-STD (Dune Standard 9PM), MOV-4DX (Avatar 4DX 8PM), EVT-TECH (AI Systems Summit 2026), EVT-JAZZ (Manila Midnight Jazz Night)
 - Reservations: RES-501 (Apex Dental Clinic, 2026-11-26 14:00), RES-503 (Bistro Ember, 2026-11-27 19:00), RES-504 (Kuro Omakase Lounge, 2026-11-28 20:00), RES-505 (Apex Dental Clinic, 2026-11-29 10:30), RES-506 (Solstice Rooftop Grill, 2026-11-29 19:30), RES-507 (Veloce Auto Service Center, 2026-12-01 09:00)
 
