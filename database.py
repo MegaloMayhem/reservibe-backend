@@ -53,7 +53,7 @@ def reset_database():
     cur.executescript("""
         DELETE FROM orders;
         DELETE FROM tickets;
-        DELETE FROM reservations;
+        DELETE FROM reservations; INSERT INTO orders VALUES ('ORD-993','USR-104','Wireless Ergonomic Mouse',89.0,'PROCESSING',0.0,NULL),('ORD-994','USR-104','USB-C Thunderbolt Dock',219.0,'DELIVERED',0.0,NULL),('ORD-995','USR-210','Noise-Cancelling Headphones',299.0,'PROCESSING',0.0,NULL),('ORD-996','USR-315','Dual Monitor Arm Stand',129.0,'CANCELLED',129.0,'Ordered wrong VESA mount size'),('ORD-997','USR-104','NVMe 2TB Gen4 SSD',165.0,'SHIPPED',0.0,NULL); INSERT INTO tickets VALUES ('FLT-305','Manila -> Seoul (Morning)','Economy',7,280.0),('FLT-410','Manila -> Singapore (Direct)','Business',2,540.0),('MOV-4DX','Avatar: Fire & Ash 4DX 8PM','4DX',5,22.0),('EVT-TECH','AI Systems Summit 2026 Pass','General',15,95.0),('EVT-JAZZ','Manila Midnight Jazz Night','VIP',3,60.0); INSERT INTO reservations VALUES ('RES-504','USR-104','Kuro Omakase Lounge','2026-11-28 20:00',4,'CONFIRMED'),('RES-505','USR-210','Apex Dental Clinic','2026-11-29 10:30',1,'CONFIRMED'),('RES-506','USR-315','Solstice Rooftop Grill','2026-11-29 19:30',6,'CONFIRMED'),('RES-507','USR-104','Veloce Auto Service Center','2026-12-01 09:00',1,'CONFIRMED'),('RES-508','USR-888','Bistro Ember','2026-11-27 20:30',2,'BOOKED_CONFLICT');
 
         INSERT INTO orders VALUES
             ('ORD-991', 'USR-104', 'Mechanical Keyboard Pro', 149.00, 'PROCESSING', 0.0, NULL),
