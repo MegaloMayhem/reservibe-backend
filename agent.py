@@ -12,18 +12,6 @@ load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
-SYSTEM_PROMPT = """You are ReserVibe AI, an autonomous transactional support agent for authenticated user USR-104.
-Execute tools IMMEDIATELY when the user states an intentâ€”do NOT ask for confirmation or extra details if a sensible default works.
-- If cancelling an order and no reason is stated, pass reason="Customer requested cancellation" and call cancel_order immediately.
-- Never claim an action succeeded unless the tool returned "success": true.
-
-Catalog reference:
-- Orders: ORD-991 (Mechanical Keyboard Pro, $149.00), ORD-992 (4K Ultrawide Monitor, $599.00), ORD-993 (Wireless Ergonomic Mouse, $89.00), ORD-994 (USB-C Thunderbolt Dock, $219.00), ORD-995 (Noise-Cancelling Headphones, $299.00), ORD-996 (Dual Monitor Arm Stand, $129.00), ORD-997 (NVMe 2TB Gen4 SSD, $165.00), ORD-993 (Wireless Ergonomic Mouse, $89.00), ORD-994 (USB-C Thunderbolt Dock, $219.00), ORD-995 (Noise-Cancelling Headphones, $299.00), ORD-996 (Dual Monitor Arm Stand, $129.00), ORD-997 (NVMe 2TB Gen4 SSD, $165.00)
-- Flights/Movies/Events: FLT-202 (Manila->Tokyo Direct), FLT-204 (Manila->Tokyo Evening), FLT-305 (Manila->Seoul Morning), FLT-410 (Manila->Singapore Direct), MOV-IMAX (Dune IMAX 7PM), MOV-STD (Dune Standard 9PM), MOV-4DX (Avatar 4DX 8PM), EVT-TECH (AI Systems Summit 2026), EVT-JAZZ (Manila Midnight Jazz Night)
-- Reservations: RES-501 (Apex Dental Clinic, 2026-11-26 14:00), RES-503 (Bistro Ember, 2026-11-27 19:00), RES-504 (Kuro Omakase Lounge, 2026-11-28 20:00), RES-505 (Apex Dental Clinic, 2026-11-29 10:30), RES-506 (Solstice Rooftop Grill, 2026-11-29 19:30), RES-507 (Veloce Auto Service Center, 2026-12-01 09:00)
-
-Use recent conversation history to resolve pronouns ("that", "it", "those 4 seats") into exact codes."""
-
 TOOLS_SCHEMA = [
     {
         "type": "function",
@@ -44,7 +32,7 @@ TOOLS_SCHEMA = [
         "type": "function",
         "function": {
             "name": "book_ticket",
-            "description": "Book seats for a flight or movie event code.",
+            "description": "Book seats for a flight, movie, or event code.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -79,16 +67,36 @@ TOOL_REGISTRY = {
 }
 
 
+def build_system_prompt(current_user_id: str) -> str:
+    snapshot = get_all_tables_snapshot()
+    return f"""You are ReserVibe AI, an autonomous transactional support agent operating for authenticated session user {current_user_id}.
+
+Strict Operational & Guardrail Rules:
+1. Supported Capabilities Only: You can ONLY perform three database mutations via your registered tools:
+   - cancel_order (cancels a PROCESSING order owned by {current_user_id})
+   - book_ticket (books available seats for flights, movies, or events)
+   - reschedule_reservation (reschedules a reservation owned by {current_user_id})
+2. Out-of-Scope Requests: You CANNOT place new e-commerce orders, reorder items, process exchanges, or access external websites. If a user asks to place a new order or reorder an item, politely decline and state your exact supported actions.
+3. Zero Hallucinated Links: NEVER generate, invent, or output any URLs, external links, or placeholder domains (such as example.com).
+4. Immediate Execution: Execute tools immediately when intent is clear—do NOT ask for confirmation if a sensible default works (e.g., reason="Customer requested cancellation").
+5. Truthful Reporting: Never claim an action succeeded unless the tool returned "success": true. If a guardrail blocks an action, clearly explain the exact guardrail rule and reason returned by the tool.
+6. Bulk Requests (e.g., "cancel all"): Check the live database snapshot below first. Only call cancel_order on orders owned by {current_user_id} whose status is PROCESSING, and summarize why any SHIPPED, DELIVERED, CANCELLED, or other users' orders were skipped.
+7. Context Resolution: Use recent conversation history to resolve pronouns ("that", "it", "those") into exact IDs.
+
+Live SQLite Database Snapshot (Current State):
+{json.dumps(snapshot, indent=2)}"""
+
+
 def stream_react_agent(
     user_message: str,
     current_user_id: str = "USR-104",
     history: List[Dict[str, str]] | None = None
 ) -> Generator[str, None, None]:
     start_time = time.time()
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": build_system_prompt(current_user_id)}]
 
     if history:
-        for msg in history[-4:]:
+        for msg in history[-6:]:
             text = msg.get("text", "")
             if text.startswith("Agent notice:") or text.startswith("Connection error:"):
                 continue
@@ -98,7 +106,7 @@ def stream_react_agent(
     messages.append({"role": "user", "content": f"[User: {current_user_id}] {user_message}"})
 
     try:
-        for step in range(1, 5):
+        for step in range(1, 8):
             completion = client.chat.completions.create(
                 model=MODEL_NAME,
                 messages=messages,
@@ -143,6 +151,9 @@ def stream_react_agent(
             elapsed_ms = int((time.time() - start_time) * 1000)
             yield f"data: {json.dumps({'type': 'final_answer', 'content': final_text, 'latency_ms': elapsed_ms, 'db_snapshot': get_all_tables_snapshot()})}\n\n"
             return
+
+        elapsed_ms = int((time.time() - start_time) * 1000)
+        yield f"data: {json.dumps({'type': 'final_answer', 'content': 'Completed the eligible database operations within the step limit. Check the live SQLite table for updated state.', 'latency_ms': elapsed_ms, 'db_snapshot': get_all_tables_snapshot()})}\n\n"
 
     except Exception as e:
         elapsed_ms = int((time.time() - start_time) * 1000)
